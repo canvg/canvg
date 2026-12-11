@@ -117,6 +117,11 @@ export class ImageElement extends RenderedElement {
 
       void subDocument.render()
     } else {
+      // A slice can scale the raster past the image element's viewport.
+      ctx.beginPath()
+      ctx.rect(0, 0, width, height)
+      ctx.clip()
+
       document.setViewBox({
         ctx,
         aspectRatio: this.getAttribute('preserveAspectRatio').getString(),
