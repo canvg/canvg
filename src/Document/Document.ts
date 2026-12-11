@@ -17,7 +17,7 @@ import {
  * Function to create new canvas.
  */
 export type CreateCanvas = (width: number, height: number) => HTMLCanvasElement | OffscreenCanvas & {
-  getContext(contextId: '2d'): OffscreenCanvasRenderingContext2D
+  getContext(contextId: '2d'): OffscreenCanvasRenderingContext2D | null
 }
 
 /**
