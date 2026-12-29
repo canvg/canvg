@@ -33,7 +33,7 @@ export function trimRight(str: string) {
  * @returns Numbers array.
  */
 export function toNumbers(str: string) {
-  const matches = str.match(/-?(\d+(?:\.\d*(?:[eE][+-]?\d+)?)?|\.\d+)(?=\D|$)/gm)
+  const matches = str.match(/-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?=\D|$)/gm)
 
   return matches ? matches.map(parseFloat) : []
 }
