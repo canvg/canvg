@@ -59,11 +59,11 @@ export class BoundingBox {
   }
 
   addX(x: number) {
-    this.addPoint(x, 0)
+    this.addPoint(x, undefined)
   }
 
   addY(y: number) {
-    this.addPoint(0, y)
+    this.addPoint(undefined, y)
   }
 
   addBoundingBox(boundingBox: BoundingBox | null) {
@@ -132,7 +132,10 @@ export class BoundingBox {
       return
     }
 
-    const t1 = (-b + Math.sqrt(b2ac)) / (2 * a)
+    // Avoid subtracting nearly equal numbers when the cubic is almost quadratic.
+    const root = Math.sqrt(b2ac)
+    const q = -0.5 * (b + (b < 0 ? -root : root))
+    const t1 = q / a
 
     if (0 < t1 && t1 < 1) {
       if (forX) {
@@ -146,7 +149,7 @@ export class BoundingBox {
       }
     }
 
-    const t2 = (-b - Math.sqrt(b2ac)) / (2 * a)
+    const t2 = q === 0 ? 0 : c / q
 
     if (0 < t2 && t2 < 1) {
       if (forX) {
@@ -187,7 +190,7 @@ export class BoundingBox {
     const cp2x = cp1x + 1 / 3 * (p2x - p0x) // CP2 = CP1 + 1/3 *(QP2-QP0)
     const cp2y = cp1y + 1 / 3 * (p2y - p0y) // CP2 = CP1 + 1/3 *(QP2-QP0)
 
-    this.addBezierCurve(p0x, p0y, cp1x, cp2x, cp1y, cp2y, p2x, p2y)
+    this.addBezierCurve(p0x, p0y, cp1x, cp1y, cp2x, cp2y, p2x, p2y)
   }
 
   isPointInBox(
