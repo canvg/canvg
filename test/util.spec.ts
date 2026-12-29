@@ -53,6 +53,19 @@ describe('util', () => {
       )
     })
 
+    it('should keep exponents with integer and leading-dot mantissas', () => {
+      expect(
+        toNumbers('1e-2 -2E+3,.5e1 5.e-1 6e0-4')
+      ).toEqual([
+        0.01,
+        -2000,
+        5,
+        0.5,
+        6,
+        -4
+      ])
+    })
+
     it('should support the omission of superfluous separators', () => {
       expect(
         toNumbers('5.5.5')
