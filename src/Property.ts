@@ -268,14 +268,17 @@ export class Property<T = unknown> {
     }
 
     switch (true) {
-      case this.isString(/deg$/):
+      case this.isString(/deg$/i):
         return this.getNumber() * (Math.PI / 180.0)
 
-      case this.isString(/grad$/):
+      case this.isString(/grad$/i):
         return this.getNumber() * (Math.PI / 200.0)
 
-      case this.isString(/rad$/):
+      case this.isString(/rad$/i):
         return this.getNumber()
+
+      case this.isString(/turn$/i):
+        return this.getNumber() * 2 * Math.PI
 
       default:
         return this.getNumber() * (Math.PI / 180.0)

@@ -18,8 +18,9 @@ export class Rotate {
     transformOrigin: readonly [Property<string>, Property<string>]
   ) {
     const numbers = toNumbers(rotate)
+    const [angle] = rotate.trim().split(/[\s,]/, 1)
 
-    this.angle = new Property(document, 'angle', numbers[0])
+    this.angle = new Property(document, 'angle', angle)
     this.originX = transformOrigin[0]
     this.originY = transformOrigin[1]
     this.cx = numbers[1] || 0
