@@ -10,7 +10,7 @@ import { StopElement } from './StopElement'
 import { GElement } from './GElement'
 
 export abstract class GradientElement extends Element {
-  readonly attributesToInherit = ['gradientUnits']
+  readonly attributesToInherit = ['gradientUnits', 'spreadMethod']
 
   protected readonly stops: StopElement[] = []
 
@@ -39,6 +39,10 @@ export abstract class GradientElement extends Element {
     return this.getAttribute('gradientUnits').getString('objectBoundingBox')
   }
 
+  getSpreadMethod() {
+    return this.getAttribute('spreadMethod').getString('pad')
+  }
+
   createGradient(
     ctx: RenderingContext2D,
     element: PathElement,
@@ -53,7 +57,7 @@ export abstract class GradientElement extends Element {
     }
 
     const { stops } = stopsContainer
-    const gradient = this.getGradient(ctx, element)
+    const gradient = this.buildGradient(ctx, element, stops, parentOpacityProp)
 
     if (!gradient) {
       return this.addParentOpacity(
@@ -61,16 +65,6 @@ export abstract class GradientElement extends Element {
         stops[stops.length - 1].color
       )
     }
-
-    stops.forEach((stop: StopElement) => {
-      gradient.addColorStop(
-        stop.offset,
-        this.addParentOpacity(
-          parentOpacityProp,
-          stop.color
-        )
-      )
-    })
 
     if (this.getAttribute('gradientTransform').hasValue()) {
       // render as transformed pattern on temporary canvas
@@ -142,6 +136,31 @@ export abstract class GradientElement extends Element {
 
       return patternCtx.createPattern(patternCanvas as CanvasImageSource, 'no-repeat')
     }
+
+    return gradient
+  }
+
+  protected buildGradient(
+    ctx: RenderingContext2D,
+    element: PathElement,
+    stops: StopElement[],
+    parentOpacityProp: Property
+  ): CanvasGradient | null {
+    const gradient = this.getGradient(ctx, element)
+
+    if (!gradient) {
+      return null
+    }
+
+    stops.forEach((stop: StopElement) => {
+      gradient.addColorStop(
+        stop.offset,
+        this.addParentOpacity(
+          parentOpacityProp,
+          stop.color
+        )
+      )
+    })
 
     return gradient
   }
