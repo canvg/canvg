@@ -602,7 +602,32 @@ export class PathElement extends RenderedElement {
 
     pathParser.addMarkerAngle(halfWay, ah - dir * Math.PI / 2)
     pathParser.addMarkerAngle(currentPoint, ah - dir * Math.PI)
-    boundingBox.addPoint(currentPoint.x, currentPoint.y) // TODO: this is too naive, make it better
+    boundingBox.addPoint(currentPoint.x, currentPoint.y)
+
+    // Each coordinate of the rotated ellipse has two extrema, half a turn apart.
+    const cos = Math.cos(xAxisRotation)
+    const sin = Math.sin(xAxisRotation)
+    const xAngle = Math.atan2(-rY * sin, rX * cos)
+    const yAngle = Math.atan2(rY * cos, rX * sin)
+    const fullTurn = 2 * Math.PI
+    const sweepDistance = (delta: number) => {
+      const angle = (sweepFlag ? delta : -delta) % fullTurn
+
+      return angle < 0 ? angle + fullTurn : angle
+    }
+    const sweep = sweepDistance(ad)
+
+    for (const angle of [xAngle, xAngle + Math.PI, yAngle, yAngle + Math.PI]) {
+      if (sweepDistance(angle - a1) < sweep) {
+        const x = rX * Math.cos(angle)
+        const y = rY * Math.sin(angle)
+
+        boundingBox.addPoint(
+          centp.x + x * cos - y * sin,
+          centp.y + x * sin + y * cos
+        )
+      }
+    }
 
     if (ctx && !isNaN(a1) && !isNaN(ad)) {
       const r = rX > rY ? rX : rY
