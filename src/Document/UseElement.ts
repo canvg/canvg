@@ -27,9 +27,26 @@ export class UseElement extends RenderedElement {
   path(ctx: RenderingContext2D) {
     const { element } = this
 
-    if (element) {
+    if (element && !this.isCircularReference(element)) {
       element.path(ctx)
     }
+  }
+
+  private isCircularReference(element: RenderedElement): boolean {
+    // A <use> that (transitively) references itself or an ancestor would
+    // recurse forever when rendering. Per SVG, a circular reference
+    // renders nothing, so callers skip it instead of crashing.
+    let current: RenderedElement | null = this
+
+    while (current) {
+      if (current === element) {
+        return true
+      }
+
+      current = current.parent as RenderedElement | null
+    }
+
+    return false
   }
 
   override renderChildren(ctx: RenderingContext2D) {
@@ -38,7 +55,7 @@ export class UseElement extends RenderedElement {
       element
     } = this
 
-    if (element) {
+    if (element && !this.isCircularReference(element)) {
       let tempSvg: RenderedElement = element
 
       if (element.type === 'symbol') {
@@ -102,7 +119,7 @@ export class UseElement extends RenderedElement {
   getBoundingBox(ctx: CanvasRenderingContext2D) {
     const { element } = this
 
-    if (element) {
+    if (element && !this.isCircularReference(element)) {
       return element.getBoundingBox(ctx)
     }
 
