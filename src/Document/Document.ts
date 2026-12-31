@@ -46,6 +46,11 @@ export interface IDocumentOptions {
    * Load images anonymously.
    */
   anonymousCrossOrigin?: boolean
+  /**
+   * @internal Depth of nested SVG documents loaded through `<image>`.
+   * Used to stop self-referential SVGs from fetching/rendering forever.
+   */
+  nestedSvgDepth?: number
 }
 
 export type IViewBoxConfig = Omit<IScreenViewBoxConfig, 'document'>
@@ -96,6 +101,7 @@ export class Document {
   readonly definitions: Map<string, Element> = new Map()
   readonly styles: Map<string, Map<string, Property>> = new Map()
   readonly stylesSpecificity: Map<string, string> = new Map()
+  readonly nestedSvgDepth: number
   readonly images: ImageElement[] = []
   readonly fonts: SVGFontLoader[] = []
   private readonly emSizeStack: number[] = []
@@ -108,9 +114,11 @@ export class Document {
       emSize = DEFAULT_EM_SIZE,
       createCanvas = Document.createCanvas,
       createImage = Document.createImage,
-      anonymousCrossOrigin
+      anonymousCrossOrigin,
+      nestedSvgDepth = 0
     }: IDocumentOptions = {}
   ) {
+    this.nestedSvgDepth = nestedSvgDepth
     this.screen = canvg.screen
     this.rootEmSize = rootEmSize
     this.emSize = emSize
