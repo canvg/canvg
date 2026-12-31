@@ -148,15 +148,29 @@ export class TextElement extends RenderedElement {
 
   protected getTextFromNode(node?: ChildNode) {
     const textNode = node || this.node
+    const value = textNode.textContent || ''
+
+    // Text is read before the Canvg parent is assigned, so use the XML ancestry.
+    for (let current: Node | null = textNode; current; current = current.parentNode) {
+      if (current.nodeType !== 1) {
+        continue
+      }
+
+      const space = (current as HTMLElement).getAttribute('xml:space')
+
+      if (space === 'preserve') {
+        return value.replace(/[\r\n\t]/g, ' ')
+      }
+
+      if (space === 'default') {
+        break
+      }
+    }
+
     const childNodes = Array.from(textNode.parentNode.childNodes)
     const index = childNodes.indexOf(textNode)
     const lastIndex = childNodes.length - 1
-    let text = compressSpaces(
-      // textNode.value
-      // || textNode.text
-      textNode.textContent
-      || ''
-    )
+    let text = compressSpaces(value)
 
     if (index === 0) {
       text = trimLeft(text)
