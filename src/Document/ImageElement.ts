@@ -6,6 +6,12 @@ import { RenderedElement } from './RenderedElement'
 // groups: 1: mime-type (+ charset), 2: mime-type (w/o charset), 3: charset, 4: base64?, 5: body
 const dataUriRegex = /^\s*data:(([^/,;]+\/[^/,;]+)(?:;([^,;=]+=[^,;=]+))?)?(?:;(base64))?,(.*)$/i
 
+// An SVG can reference itself (directly or through a cycle) from an
+// <image> element. Without a bound, every render fetches and renders
+// the nested document again, forever. Five levels is far beyond what
+// real artwork nests, and it keeps a hostile or broken file finite.
+export const MAX_NESTED_SVG_DEPTH = 5
+
 export class ImageElement extends RenderedElement {
   override type = 'image'
   loaded = false
@@ -28,7 +34,10 @@ export class ImageElement extends RenderedElement {
 
     document.images.push(this)
 
-    if (!isSvg) {
+    if (isSvg && document.nestedSvgDepth >= MAX_NESTED_SVG_DEPTH) {
+      // Too deeply nested: skip the fetch/render instead of looping.
+      this.loaded = true
+    } else if (!isSvg) {
       void this.loadImage(href)
     } else {
       void this.loadSvg(href)
@@ -106,7 +115,8 @@ export class ImageElement extends RenderedElement {
           offsetX: 0,
           offsetY: 0,
           scaleWidth: width,
-          scaleHeight: height
+          scaleHeight: height,
+          nestedSvgDepth: document.nestedSvgDepth + 1
         }
       )
       const { documentElement } = subDocument.document
